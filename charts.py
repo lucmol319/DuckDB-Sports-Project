@@ -141,6 +141,7 @@ def plot_team_gaps(rows, show_each_end=10):
 
 
 def load_persistence():
+    """Load persistence data from the database, which contains the gap for each team in one season and the following season."""
     con = duckdb.connect(str(DB_PATH), read_only=True)
     rows = con.sql("SELECT gap, next_gap FROM performance_persistence").fetchall()
     con.close()
@@ -171,27 +172,3 @@ def plot_persistence(rows):
     dest = OUTPUT_DIR / "gap_persistence.png"
     fig.savefig(dest, dpi=150, bbox_inches="tight")
     print(f"Saved chart to {dest}")
-
-def main():
-    # Question 1: Home win rate
-    rows = load_complete_seasons()
-    if not rows:
-        print("No complete seasons found. Run main.py first.")
-        return
-    plot_home_win_rate(rows)
-
-    # Question 2: Calibration
-    calibration_rows = load_calibration()
-    if calibration_rows:
-        plot_calibration(calibration_rows)
-
-    # Question 3: Team gaps and performance persistence
-    team_gaps = load_team_gaps()
-    if team_gaps:
-        plot_team_gaps(team_gaps)
-    persistence = load_persistence()
-    if len(persistence) >= 3:
-        plot_persistence(persistence)
-
-if __name__ == "__main__":
-    main()

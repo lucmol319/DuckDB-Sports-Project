@@ -1,6 +1,8 @@
 import urllib.request
 import duckdb
-from constants import DATA_DIR, DB_PATH, CURRENT_SEASON, SEASONS, MATCHES_PER_SEASON
+from constants import (
+    DATA_DIR, DB_PATH, EARLIEST_ALLOWED_SEASON, CURRENT_SEASON, MATCHES_PER_SEASON
+)
 from bookmaker_odds import (
     build_match_probabilities, build_forecast_scores,
     build_calibration, report_forecast_scores
@@ -9,14 +11,13 @@ from shot_performance import (
     build_team_tables, report_shot_performance
 )
 
-# Handles season labels and codes
 def season_label(start):
-    """2011 -> '2011-12'"""
+    """Handles season labels and codes for football-data.co.uk URLs."""
     return f"{start}-{str(start + 1)[-2:]}"
 
-# Conversion between season start year and football-data.co.uk season code
+# 
 def season_code(start):
-    """2011 -> '1112' (the code football-data.co.uk uses in its URLs)"""
+    """Conversion between season start year and football-data.co.uk season code"""
     return f"{str(start)[-2:]}{str(start + 1)[-2:]}"
 
 def download_season(start, refresh=False):
@@ -35,13 +36,13 @@ def download_season(start, refresh=False):
         return False
     return True
 
-def download_all():
+def download_all(first_season=EARLIEST_ALLOWED_SEASON):
     """Loading and processing the data into DuckDB."""
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     downloaded = 0
 
-    for start in SEASONS:
+    for start in range(first_season, CURRENT_SEASON + 1):
         # Finished seasons never change, so only the current one is refreshed.
         if download_season(start, refresh=(start == CURRENT_SEASON)):
             downloaded += 1
@@ -62,13 +63,13 @@ def load_raw(con):
         )
     """)
 
-def build_matches(con):
+def build_matches(con, first_season):
     """Clean the raw table: proper types, consistent dates, a season column."""
 
-    con.sql(r"""
+    con.sql(f"""
         CREATE OR REPLACE TABLE matches AS
         SELECT
-            regexp_extract(filename, 'EPL (\d{4}-\d{2}) Season', 1) AS season,
+            regexp_extract(filename, 'EPL (\\d{{4}}-\\d{{2}}) Season', 1) AS season,
             COALESCE(
                 try_strptime(Date, '%d/%m/%Y'),
                 try_strptime(Date, '%d/%m/%y')
@@ -85,13 +86,16 @@ def build_matches(con):
             TRY_CAST(B365A AS DOUBLE) AS odds_away
         FROM raw_matches
         WHERE HomeTeam IS NOT NULL
+          AND TRY_CAST(
+              SUBSTR(regexp_extract(filename, 'EPL (\\d{{4}})-\\d{{2}} Season', 1), 1, 4)
+              AS INTEGER
+          ) >= {first_season}
     """)
 
-    raw = con.sql("SELECT COUNT(*) FROM raw_matches").fetchone()[0]
     clean = con.sql("SELECT COUNT(*) FROM matches").fetchone()[0]
-    print(f"Loaded {raw} raw rows, kept {clean} ({raw - clean} blank rows removed).")
+    print(f"Loaded {clean} matches from {season_label(first_season)} onward.")
 
-def check_season_sizes(con):
+def check_season_sizes(con, first_season):
     """Data quality check: every finished season should have exactly 380 matches.
 
     Warns (but does not stop the pipeline) if a season has the wrong number of
@@ -106,7 +110,7 @@ def check_season_sizes(con):
     """).fetchall())
 
     problems = []
-    for start in SEASONS:
+    for start in range(first_season, CURRENT_SEASON + 1):
         label = season_label(start)
         if label == in_progress:
             continue
@@ -165,29 +169,108 @@ def report_home_advantage(con):
         ORDER BY season
     """).show(max_width=200)
 
-def main():
-    download_all()
+def prompt_choice(prompt, choices):
+    """Keep prompting until the user enters one of the allowed choices."""
+    while True:
+        choice = input(prompt).strip().lower()
+        if choice in choices:
+            return choice
+        print(f"Please choose one of: {', '.join(choices)}.")
+
+def select_start_season():
+    """Ask for the first season to include, using its starting year."""
+    while True:
+        value = input(
+            f"Start with which season? Enter a year from "
+            f"{EARLIEST_ALLOWED_SEASON} to {CURRENT_SEASON}: "
+        ).strip()
+        try:
+            start = int(value)
+        except ValueError:
+            print("Please enter a season start year.")
+            continue
+        if EARLIEST_ALLOWED_SEASON <= start <= CURRENT_SEASON:
+            print(f"Starting with {season_label(start)} ({start}-{start+1}).") # ex: "Starting with 2022-23 (2022-2023)"
+            return start
+        print(f"Choose a year from {EARLIEST_ALLOWED_SEASON} to {CURRENT_SEASON}.")
+
+def chart_results(question):
+    """Create charts for the selected analysis when its data is available."""
+    from charts import (
+        load_complete_seasons, plot_home_win_rate,
+        load_calibration, plot_calibration,
+        load_team_gaps, plot_team_gaps,
+        load_persistence, plot_persistence
+    )
+
+    if question == "1":
+        rows = load_complete_seasons()
+        if rows:
+            plot_home_win_rate(rows)
+        else:
+            print("No complete seasons available to chart.")
+    elif question == "2":
+        rows = load_calibration()
+        if rows:
+            plot_calibration(rows)
+        else:
+            print("No calibration data available to chart.")
+            
+    elif question == "3":
+        team_gaps = load_team_gaps()
+        if team_gaps:
+            plot_team_gaps(team_gaps)
+        else:
+            print("No team-season data available to chart.")
+        persistence = load_persistence()
+        if len(persistence) >= 3:
+            plot_persistence(persistence)
+        else:
+            print("Not enough season pairs available to chart persistence.")
+
+def run_analysis(question, first_season, make_chart):
+    """Prepare data and run one of the three analyses."""
+    download_all(first_season)
     con = duckdb.connect(str(DB_PATH))  # saves your work to a file
-    load_raw(con)
+    try:
+        load_raw(con)
+        build_matches(con, first_season)
+        check_season_sizes(con, first_season)
 
-    # Question 1
-    build_matches(con)
-    check_season_sizes(con)
-    build_season_summary(con)
-    report_home_advantage(con)
+        if question == "1":
+            build_season_summary(con)
+            report_home_advantage(con)
+        elif question == "2":
+            build_match_probabilities(con)
+            build_forecast_scores(con)
+            build_calibration(con)
+            report_forecast_scores(con)
+        else:
+            build_team_tables(con)
+            report_shot_performance(con)
+    finally:
+        con.close()
 
-    # Question 2
-    build_match_probabilities(con)
-    build_forecast_scores(con)
-    build_calibration(con)
-    report_forecast_scores(con)
+    if make_chart:
+        chart_results(question)
 
-    # Question 3
-    build_team_tables(con)
-    report_shot_performance(con)
+def main():
+    while True:
+        print("\nChoose an analysis:")
+        print("1. Is home advantage changing?")
+        print("2. How good are bookmaker odds as predictions?")
+        print("3. Do some teams beat their shot numbers?")
+        print("4. Exit")
+        question = prompt_choice("Enter 1, 2, 3, or 4: ", ("1", "2", "3", "4"))
+        if question == "4":
+            print("Goodbye.")
+            return
 
-    # con.sql("SHOW TABLES").show() # Show the tables in the database
-    con.close()
+        first_season = select_start_season()
+        make_chart = prompt_choice(
+            "Chart the results? (y/n): ", ("y", "n")
+        ) == "y"
+        run_analysis(question, first_season, make_chart)
 
 if __name__ == "__main__":
     main()
