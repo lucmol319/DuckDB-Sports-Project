@@ -15,7 +15,7 @@ def report_forecast_scores(con):
         FROM forecast_scores
     """).show(max_width=200)
 
-def build_team_tables(con):
+def build_team_tables(con, matches_per_team=MATCHES_PER_TEAM):
     """Question 3: compare each team's goals with what its shots would suggest.
 
     team_matches: one row per team per match (home and away rows stacked).
@@ -69,7 +69,7 @@ def build_team_tables(con):
         SELECT
             a.season, a.team, a.games, a.points,
             a.goals_for, a.goals_against, a.shots_for, a.shots_against,
-            a.games = {MATCHES_PER_TEAM} AS is_full_season,
+            a.games = {matches_per_team} AS is_full_season,
             a.goals_for - a.goals_against AS goal_diff,
             (a.shots_for - a.shots_against) * l.league_goals_per_shot AS shot_based_goal_diff,
             (a.goals_for - a.goals_against)
@@ -118,3 +118,12 @@ def report_shot_performance(con):
                ROUND(CORR(gap, next_gap), 3) AS correlation
         FROM performance_persistence
     """).show(max_width=200)
+    # Yes or no based on the correlation value
+    correlation = con.sql("""
+        SELECT ROUND(CORR(gap, next_gap), 3) AS correlation
+            FROM performance_persistence
+        """).fetchone()[0]
+    if correlation > 0.5:
+        print("Yes, the gap tends to carry over to the next season.")
+    else:
+        print("No, the gap does not tend to carry over to the next season.")
