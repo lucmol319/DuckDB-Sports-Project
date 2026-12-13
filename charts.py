@@ -11,10 +11,13 @@ DB_PATH = BASE_DIR / "football.duckdb"
 OUTPUT_DIR = BASE_DIR / "output"
 
 def chart_path(filename, league_name):
-    """Keep other leagues separate without moving existing EPL chart files."""
+    """Keep other leagues separate without moving existing chart files."""
+
+    """
     if league_name.lower() in {"premier league", "english premier league"}:
         OUTPUT_DIR.mkdir(exist_ok=True)
         return OUTPUT_DIR / filename
+    """
 
     league_folder = re.sub(r"[^a-z0-9]+", "_", league_name.lower()).strip("_")
     destination = OUTPUT_DIR / league_folder
@@ -66,7 +69,8 @@ def plot_home_win_rate(rows, league_name="Premier League"):
     ax.legend(loc="lower left")
     plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
 
-    dest = chart_path("home_win_rate_by_season.png", league_name)
+    # Could have file name include file_prefix in front of the chart name for better organization.
+    dest = chart_path(f"{league_name.lower().replace(' ', '_')}_home_win_rate_by_season.png", league_name) # Determine the full path for saving the chart
     fig.savefig(dest, dpi=150, bbox_inches="tight")
     print(f"Saved chart to {dest}")
 
@@ -106,7 +110,7 @@ def plot_calibration(rows, league_name="Premier League"):
     ax.legend(loc="upper left")
 
     # Larger dots indicate more matches; bands with fewer than 30 are omitted.
-    dest = chart_path("odds_calibration.png", league_name)
+    dest = chart_path(f"{league_name.lower().replace(' ', '_')}_odds_calibration.png", league_name)
     fig.savefig(dest, dpi=150, bbox_inches="tight")
     print(f"Saved chart to {dest}")
 
@@ -142,7 +146,7 @@ def plot_team_gaps(rows, show_each_end=10, league_name="Premier League"):
     fig.text(0.01, 0.01, "Number of full seasons in brackets. Shots are a crude measure "
              "(no shot quality), so read this as a clue, not a verdict.", fontsize=8)
 
-    dest = chart_path("team_gap_vs_shots.png", league_name)
+    dest = chart_path(f"{league_name.lower().replace(' ', '_')}_team_gap_vs_shots.png", league_name)
     fig.savefig(dest, dpi=150, bbox_inches="tight")
     print(f"Saved chart to {dest}")
 
@@ -175,6 +179,6 @@ def plot_persistence(rows, league_name="Premier League"):
     ax.grid(alpha=0.3)
     ax.legend(loc="upper left")
 
-    dest = chart_path("gap_persistence.png", league_name)
+    dest = chart_path(f"{league_name.lower().replace(' ', '_')}_gap_persistence.png", league_name)
     fig.savefig(dest, dpi=150, bbox_inches="tight")
     print(f"Saved chart to {dest}")

@@ -25,6 +25,8 @@ def season_code(start):
 
 def download_season(start, league, refresh=False):
     """Download one season's CSV. Skips files that already exist unless refresh=True."""
+    # Construct the destination file path for the season CSV.
+    # Could split this into a more generic function if needed for other leagues.
     label = season_label(start)
     dest = DATA_DIR / f"{league['file_prefix']} {label} Season.csv"
 

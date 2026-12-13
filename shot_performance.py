@@ -112,12 +112,14 @@ def report_shot_performance(con):
          ORDER BY goal_diff_vs_shots ASC LIMIT 5)
     """).show(max_width=200)
 
+    # Check if the gap between actual and shot-based goal difference persists from one season to the next
     print("Does the gap carry over to the next season?")
     con.sql("""
         SELECT COUNT(*) AS team_season_pairs,
                ROUND(CORR(gap, next_gap), 3) AS correlation
         FROM performance_persistence
     """).show(max_width=200)
+
     # Yes or no based on the correlation value
     correlation = con.sql("""
         SELECT ROUND(CORR(gap, next_gap), 3) AS correlation
