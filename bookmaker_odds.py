@@ -108,3 +108,4 @@ def report_forecast_scores(con):
             ROUND(avg_bookmaker_margin, 3) AS avg_bookmaker_margin
         FROM forecast_scores
     """).show(max_width=200)
+    # How good are bookmaker odds as predictions?

@@ -10,16 +10,14 @@ CURRENT_SEASON = 2026  # still in progress, so it is re-downloaded every run
 # then be checked against its league's expected match count.
 
 SEASONS = range(EARLIEST_ALLOWED_SEASON, CURRENT_SEASON + 1)
-MATCHES_PER_SEASON = 380  # 20 teams x 19 opponents
-MATCHES_PER_TEAM = 38  # each team plays everyone twice
 
 LEAGUES = {
     "1": {
         "name": "English Premier League",
         "file_prefix": "EPL",
         "data_code": "E0",
-        "matches_per_season": MATCHES_PER_SEASON,
-        "matches_per_team": MATCHES_PER_TEAM,
+        "matches_per_season": 380,  # 20 teams x 19 opponents
+        "matches_per_team": 38,  # each team plays everyone twice
         "known_partial_seasons": {},
     },
     "2": {
@@ -27,7 +25,7 @@ LEAGUES = {
         "file_prefix": "SC0",
         "data_code": "SC0",
         "matches_per_season": 228,  # 12 teams x (38 matches / 2)
-        "matches_per_team": MATCHES_PER_TEAM,
+        "matches_per_team": 38,  # each team plays everyone twice
         "known_partial_seasons": {
             # The 2019-20 season was curtailed during the COVID-19 pandemic.
             2019: {
@@ -35,5 +33,13 @@ LEAGUES = {
                 "reason": "curtailed during the COVID-19 pandemic",
             },
         },
+    },
+    "3": {
+        "name": "German Bundesliga",
+        "file_prefix": "GB1",
+        "data_code": "D1",
+        "matches_per_season": 306,
+        "matches_per_team": 34,
+        "known_partial_seasons": {},
     },
 }
