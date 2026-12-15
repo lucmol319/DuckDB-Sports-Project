@@ -42,4 +42,12 @@ LEAGUES = {
         "matches_per_team": 34,
         "known_partial_seasons": {},
     },
+    "4": {
+        "name": "Italian Serie A",
+        "file_prefix": "I1",
+        "data_code": "I1",
+        "matches_per_season": 380,
+        "matches_per_team": 38,
+        "known_partial_seasons": {},
+    },
 }

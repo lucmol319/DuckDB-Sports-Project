@@ -2,8 +2,6 @@
 Reports the performance of shot-based forecasts.
 """
 
-from constants import MATCHES_PER_TEAM
-
 def report_forecast_scores(con):
     con.sql("""
         SELECT
@@ -15,7 +13,7 @@ def report_forecast_scores(con):
         FROM forecast_scores
     """).show(max_width=200)
 
-def build_team_tables(con, matches_per_team=MATCHES_PER_TEAM):
+def build_team_tables(con, matches_per_team):
     """Question 3: compare each team's goals with what its shots would suggest.
 
     team_matches: one row per team per match (home and away rows stacked).
