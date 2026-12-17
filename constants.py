@@ -50,4 +50,12 @@ LEAGUES = {
         "matches_per_team": 38,
         "known_partial_seasons": {},
     },
+    "5": {
+        "name": "La Liga de Espana",
+        "file_prefix": "SP1",
+        "data_code": "SP1",
+        "matches_per_season": 380,
+        "matches_per_team": 38,
+        "known_partial_seasons": {},
+    },
 }
