@@ -2,6 +2,8 @@
 Builds season summaries and reports home advantage statistics.
 """
 
+from constants import season_format_case_sql
+
 def season_label2(start):
     """Handles season labels and codes for football-data.co.uk URLs."""
     return f"{start}-{str(start + 1)[-2:]}"
@@ -27,7 +29,8 @@ def build_season_summary(con, league):
         SELECT
             season,
             COUNT(*) AS matches,
-            COUNT(*) = {league['matches_per_season']}{excluded} AS is_complete,
+            COUNT(*) = ({season_format_case_sql(league, 'matches_per_season')})
+                {excluded} AS is_complete,
             AVG(home_goals) AS avg_home_goals,
             AVG(away_goals) AS avg_away_goals,
             AVG(home_goals - away_goals) AS home_goal_edge,

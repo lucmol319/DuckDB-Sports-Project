@@ -2,6 +2,8 @@
 Reports the performance of shot-based forecasts.
 """
 
+from constants import season_format_case_sql
+
 def report_forecast_scores(con):
     con.sql("""
         SELECT
@@ -13,7 +15,7 @@ def report_forecast_scores(con):
         FROM forecast_scores
     """).show(max_width=200)
 
-def build_team_tables(con, matches_per_team):
+def build_team_tables(con, league):
     """Question 3: compare each team's goals with what its shots would suggest.
 
     team_matches: one row per team per match (home and away rows stacked).
@@ -67,7 +69,9 @@ def build_team_tables(con, matches_per_team):
         SELECT
             a.season, a.team, a.games, a.points,
             a.goals_for, a.goals_against, a.shots_for, a.shots_against,
-            a.games = {matches_per_team} AS is_full_season,
+            a.games = ({season_format_case_sql(
+                league, "matches_per_team", "a.season"
+            )}) AS is_full_season,
             a.goals_for - a.goals_against AS goal_diff,
             (a.shots_for - a.shots_against) * l.league_goals_per_shot AS shot_based_goal_diff,
             (a.goals_for - a.goals_against)

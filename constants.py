@@ -11,6 +11,31 @@ CURRENT_SEASON = 2026  # still in progress, so it is re-downloaded every run
 
 SEASONS = range(EARLIEST_ALLOWED_SEASON, CURRENT_SEASON + 1)
 
+def season_format_for(league, season_start):
+    """Return the league schedule that applies from this season onward."""
+    season_format = {
+        "matches_per_season": league["matches_per_season"],
+        "matches_per_team": league["matches_per_team"],
+    }
+    for start, changes in sorted(league.get("season_formats", {}).items()):
+        if start > season_start:
+            break
+        season_format.update(changes)
+    return season_format
+
+def season_format_case_sql(league, field, season_column="season"):
+    """Build a SQL CASE expression for a season-dependent schedule value."""
+    cases = []
+    for start in sorted(league.get("season_formats", {}), reverse=True):
+        value = season_format_for(league, start)[field]
+        cases.append(
+            f"WHEN CAST(SUBSTR({season_column}, 1, 4) AS INTEGER) "
+            f">= {start} THEN {value}"
+        )
+    if not cases:
+        return str(league[field])
+    return f"CASE {' '.join(cases)} ELSE {league[field]} END"
+
 LEAGUES = {
     "1": {
         "name": "English Premier League",
@@ -63,8 +88,12 @@ LEAGUES = {
         "name": "French Ligue 1",
         "file_prefix": "FL1",
         "data_code": "F1",
-        "matches_per_season": 306,
-        "matches_per_team": 34,
+        "matches_per_season": 380,
+        "matches_per_team": 38,
+        "season_formats": {
+            # Ligue 1 went from 20 teams to 18 starting in 2023-24.
+            2023: {"matches_per_season": 306, "matches_per_team": 34},
+        },
         "known_partial_seasons": {
             # The 2019-20 season was curtailed during the COVID-19 pandemic.
             2019: {

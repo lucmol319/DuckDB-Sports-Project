@@ -2,7 +2,8 @@ import csv
 import urllib.request
 import duckdb
 from constants import (
-    DATA_DIR, DB_PATH, EARLIEST_ALLOWED_SEASON, CURRENT_SEASON, LEAGUES
+    DATA_DIR, DB_PATH, EARLIEST_ALLOWED_SEASON, CURRENT_SEASON, LEAGUES,
+    season_format_for,
 )
 from home_advantage import (
     build_season_summary, report_home_advantage
@@ -216,11 +217,12 @@ def check_season_sizes(con, first_season, league):
             continue
         if found == 0:
             problems.append(f"{label}: no matches loaded (is the file missing?)")
-        elif found != league["matches_per_season"]:
-            problems.append(
-                f"{label}: expected {league['matches_per_season']} matches, "
-                f"found {found}"
-            )
+        else:
+            expected = season_format_for(league, start)["matches_per_season"]
+            if found != expected:
+                problems.append(
+                    f"{label}: expected {expected} matches, found {found}"
+                )
 
     if notes:
         print("DATA CHECK NOTES:")
@@ -233,7 +235,7 @@ def check_season_sizes(con, first_season, league):
     else:
         print(
             f"Data check passed: every full {league['name']} season has "
-            f"{league['matches_per_season']} matches."
+            "its expected number of matches."
         )
     return problems
 
@@ -317,7 +319,7 @@ def run_analysis(question, first_season, make_chart, league):
             report_forecast_scores(con)
             print("Forecast scores reported")
         else:
-            build_team_tables(con, league["matches_per_team"])
+            build_team_tables(con, league)
             report_shot_performance(con)
             print("Shot performance reported")
     finally:
