@@ -15,6 +15,9 @@ from bookmaker_odds import (
 from shot_performance import (
     build_team_tables, report_shot_performance
 )
+from overall_stats import (
+    build_team_stats, report_team_stats
+)
 
 def season_label(start):
     """Handles season labels and codes for football-data.co.uk URLs."""
@@ -318,10 +321,14 @@ def run_analysis(question, first_season, make_chart, league):
             build_calibration(con)
             report_forecast_scores(con)
             print("Forecast scores reported")
-        else:
+        elif question == "3":
             build_team_tables(con, league)
             report_shot_performance(con)
             print("Shot performance reported")
+        else:
+            build_team_stats(con, league)
+            report_team_stats(con)
+            # print(f"Unknown analysis question: {question}")
     finally:
         con.close()
 

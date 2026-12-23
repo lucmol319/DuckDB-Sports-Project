@@ -84,7 +84,6 @@ LEAGUES = {
         "known_partial_seasons": {},
     },
     "6": {
-        # Problem: used to have 20 teams until 2023-24, now has 18 teams.
         "name": "French Ligue 1",
         "file_prefix": "FL1",
         "data_code": "F1",
@@ -98,6 +97,20 @@ LEAGUES = {
             # The 2019-20 season was curtailed during the COVID-19 pandemic.
             2019: {
                 "played_matches": 279,
+                "reason": "curtailed during the COVID-19 pandemic",
+            },
+        },
+    },
+    "7": {
+        "name": "Dutch Eredivisie",
+        "file_prefix": "N1",
+        "data_code": "N1",
+        "matches_per_season": 306,
+        "matches_per_team": 34,
+        "known_partial_seasons": {
+            # The 2019-20 season was curtailed during the COVID-19 pandemic.
+            2019: {
+                "played_matches": 232,
                 "reason": "curtailed during the COVID-19 pandemic",
             },
         },
