@@ -17,6 +17,7 @@ def build_team_stats(con, league):
         GROUP BY team
     """)
 
+# Function to report overall team stats across seasons
 def report_team_stats(con):
     print("Overall stats across seasons:")
     con.sql("""

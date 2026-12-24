@@ -24,6 +24,7 @@ def chart_path(filename, league_name):
     destination.mkdir(parents=True, exist_ok=True)
     return destination / filename
 
+# From Question 1: Home win rate by season ------------------------------------------------------------------------
 def load_complete_seasons():
     """Read finished seasons from the season_summary table built by main.py."""
     con = duckdb.connect(str(DB_PATH), read_only=True)
@@ -36,6 +37,7 @@ def load_complete_seasons():
     con.close()
     return rows
 
+# From Question 1: Home win rate by season ------------------------------------------------------------------------
 def plot_home_win_rate(rows, league_name="Premier League"):
     """
     Plot home win rate by season with the average, 2020-21 note, and error bars.
@@ -70,10 +72,13 @@ def plot_home_win_rate(rows, league_name="Premier League"):
     plt.setp(ax.get_xticklabels(), rotation=45, ha="right")
 
     # Could have file name include file_prefix in front of the chart name for better organization.
-    dest = chart_path(f"{league_name.lower().replace(' ', '_')}_home_win_rate_by_season.png", league_name) # Determine the full path for saving the chart
+    dest = chart_path(f"{league_name.lower().replace(' ', '_')}_home_win_rate_by_season.png", league_name)
+    
+    # Determine the full path for saving the chart
     fig.savefig(dest, dpi=150, bbox_inches="tight")
     print(f"Saved chart to {dest}")
 
+# From Question 2: Calibration of bookmaker odds ------------------------------------------------------------------------
 def load_calibration(min_matches=30):
     """Probability bands with enough matches to be worth plotting."""
     con = duckdb.connect(str(DB_PATH), read_only=True)
@@ -86,6 +91,7 @@ def load_calibration(min_matches=30):
     con.close()
     return rows
 
+# From Question 2: Calibration of bookmaker odds ------------------------------------------------------------------------
 def plot_calibration(rows, league_name="Premier League"):
     """If odds are well calibrated, points sit on the diagonal line."""
     fig, ax = plt.subplots(figsize=(7, 7))
@@ -114,6 +120,7 @@ def plot_calibration(rows, league_name="Premier League"):
     fig.savefig(dest, dpi=150, bbox_inches="tight")
     print(f"Saved chart to {dest}")
 
+# From Question 3: Team gaps vs shot-based expectation ------------------------------------------------------------------------
 def load_team_gaps(min_seasons=5):
     """Average gap per season for teams with enough full seasons."""
     con = duckdb.connect(str(DB_PATH), read_only=True)
@@ -128,7 +135,7 @@ def load_team_gaps(min_seasons=5):
     con.close()
     return rows
 
-
+# From Question 3: Team gaps vs shot-based expectation ------------------------------------------------------------------------
 def plot_team_gaps(rows, show_each_end=10, league_name="Premier League"):
     """Bar chart of the teams furthest above and below their shot-based expectation."""
     if len(rows) > show_each_end * 2:
@@ -150,7 +157,7 @@ def plot_team_gaps(rows, show_each_end=10, league_name="Premier League"):
     fig.savefig(dest, dpi=150, bbox_inches="tight")
     print(f"Saved chart to {dest}")
 
-
+# From Question 3: Persistence ------------------------------------------------------------------------
 def load_persistence():
     """Load persistence data from the database, which contains the gap for each team in one season and the following season."""
     con = duckdb.connect(str(DB_PATH), read_only=True)
@@ -158,7 +165,7 @@ def load_persistence():
     con.close()
     return rows
 
-
+# From Question 3: Persistence ------------------------------------------------------------------------
 def plot_persistence(rows, league_name="Premier League"):
     """If over-performance were a lasting skill, points would slope upward."""
     x = np.array([r[0] for r in rows])

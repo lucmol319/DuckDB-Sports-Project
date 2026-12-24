@@ -288,8 +288,7 @@ def chart_results(question, league):
         if rows:
             plot_calibration(rows, league["name"])
         else:
-            print("No calibration data available to chart.")
-            
+            print("No calibration data available to chart.")      
     elif question == "3":
         team_gaps = load_team_gaps()
         if team_gaps:
@@ -301,6 +300,8 @@ def chart_results(question, league):
             plot_persistence(persistence, league["name"])
         else:
             print("Not enough season pairs available to chart persistence.")
+    else:
+        print(f"Unknown analysis question: {question}")
 
 def run_analysis(question, first_season, make_chart, league):
     """Prepare data and run one of the three analyses."""
